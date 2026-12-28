@@ -1,294 +1,438 @@
-'use client';
-
-import { useState } from 'react';
 import Link from 'next/link';
-import Image from 'next/image';
-import { Button } from '@/components/ui/button';
-import { Navbar } from '@/components/navbar';
-import { subjects } from '@/lib/subjects';
+import {
+  ArrowRight,
+  ArrowUpRight,
+  BookOpen,
+  Check,
+  Layers,
+  PenLine,
+  RotateCcw,
+  Shuffle,
+  Smartphone,
+  Target,
+  X,
+} from 'lucide-react';
+import { LandingNav } from '@/components/landing/landing-nav';
+import { HeroDemo } from '@/components/landing/hero-demo';
+import { DeveloperCard } from '@/components/landing/developer-card';
+import { GitHubIcon } from '@/components/landing/icons';
+import { subjects, getSubjectWeeks } from '@/lib/subjects';
 
 const GITHUB_URL = 'https://github.com/Rutetid/mockit';
-const LINKEDIN_URL = 'https://www.linkedin.com/in/abhishek-anand-094799251/';
 
-const previewOptions = [
-  { label: 'A', text: 'Sustainable Development Guide', state: 'default' as const },
-  { label: 'B', text: 'Sensitive Development Guide', state: 'default' as const },
-  { label: 'C', text: 'Sustainable Driving Goals', state: 'default' as const },
-  { label: 'D', text: 'Sustainable Development Goals', state: 'correct' as const },
-];
-
-const features = [
-  {
-    icon: '📖',
-    title: 'Study Mode',
-    description: 'Learn as you go with instant feedback after every answer. Perfect for understanding concepts.',
-  },
-  {
-    icon: '✏️',
-    title: 'Test Mode',
-    description: 'Answer all questions and submit to see your score. Great for self-assessment.',
-  },
-  {
-    icon: '🎯',
-    title: 'Exam Mode',
-    description: '75 random questions like the real exam. Test your readiness.',
-  },
-];
+const totalQuestions = subjects.reduce((n, s) => n + s.questions.length, 0);
+const allWeeks = [...new Set(subjects.flatMap(s => getSubjectWeeks(s)))];
+const weekRange = `${Math.min(...allWeeks)}–${Math.max(...allWeeks)}`;
 
 const stats = [
-  { value: String(subjects.length), label: 'Subjects' },
-  { value: String(subjects.reduce((total, s) => total + s.questions.length, 0)), label: 'Questions' },
-  { value: '3', label: 'Modes' },
+  { value: String(totalQuestions), label: 'Practice questions' },
+  { value: String(subjects.length), label: 'Courses' },
+  { value: weekRange, label: 'Weeks covered' },
+  { value: '3', label: 'Practice modes' },
 ];
 
-export default function LandingPage() {
-  const [avatarOk, setAvatarOk] = useState(true);
+const steps = [
+  {
+    n: '01',
+    title: 'Pick your course',
+    body: 'Choose a subject. MockIt remembers it next time you visit, even on your phone.',
+  },
+  {
+    n: '02',
+    title: 'Select the weeks',
+    body: 'Revise one week the night before, or pull every week together for a full review.',
+  },
+  {
+    n: '03',
+    title: 'Choose a mode and go',
+    body: 'Learn with instant feedback, check yourself with a test, or sit a 75-question mock exam.',
+  },
+];
 
+function SectionLabel({ children }: { children: React.ReactNode }) {
   return (
-    <div className="min-h-screen bg-[#0C0C0C] text-zinc-100">
-      <Navbar />
+    <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-xs font-medium text-zinc-400">
+      <span className="size-1.5 rounded-full bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.9)]" />
+      {children}
+    </span>
+  );
+}
 
-      <main className="pt-16">
-        {/* Hero Section */}
-        <section className="relative px-6 py-24 md:py-32 overflow-hidden">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_top_right,_rgba(194,65,12,0.15),transparent_50%)]" />
-          <div className="max-w-6xl mx-auto relative">
-            <div className="grid md:grid-cols-2 gap-16 items-center">
-              <div className="space-y-8">
-                <div className="inline-block px-3 py-1 bg-[#C2410C] text-white text-xs font-medium tracking-wider uppercase rounded">
-                  MOOC Exam Prep
-                </div>
-                <h1 className="text-5xl md:text-7xl font-serif font-bold text-white leading-[1.1]">
-                  Excel Your
-                  <br />
-                  <span className="text-[#C2410C]">MOOC Exams</span>
-                </h1>
-                <p className="text-lg text-zinc-400 max-w-md leading-relaxed">
-                  Practice effectively with Study, Test, and Exam modes. Build
-                  confidence before the real exam.
-                </p>
-                <div className="flex flex-wrap gap-4">
-                  <Link href="/practice">
-                    <Button className="bg-[#C2410C] hover:bg-[#9A3412] text-white px-8 h-14 text-lg rounded-none">
-                      Get Started →
-                    </Button>
-                  </Link>
-                  <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
-                    <Button
-                      variant="outline"
-                      className="h-14 px-8 text-lg rounded-none border-zinc-700 bg-transparent text-white hover:bg-zinc-800 hover:text-white"
-                    >
-                      <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                        <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-                      </svg>
-                      Star on GitHub
-                    </Button>
-                  </a>
-                </div>
-              </div>
+function BentoCard({
+  className = '',
+  icon: Icon,
+  title,
+  body,
+  children,
+}: {
+  className?: string;
+  icon: React.ComponentType<{ className?: string }>;
+  title: string;
+  body: string;
+  children?: React.ReactNode;
+}) {
+  return (
+    <div
+      className={`group relative overflow-hidden rounded-2xl border border-white/[0.07] bg-gradient-to-b from-white/[0.04] to-white/[0.01] p-6 transition-colors duration-300 hover:border-white/15 ${className}`}
+    >
+      <div className="pointer-events-none absolute -right-20 -top-20 size-56 rounded-full bg-orange-500/0 blur-3xl transition-colors duration-500 group-hover:bg-orange-500/10" />
+      <div className="relative">
+        <div className="mb-4 grid size-9 place-items-center rounded-lg border border-white/10 bg-white/[0.04] text-orange-300">
+          <Icon className="size-[18px]" />
+        </div>
+        <h3 className="text-base font-semibold text-white">{title}</h3>
+        <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">{body}</p>
+      </div>
+      {children && <div className="relative mt-6">{children}</div>}
+    </div>
+  );
+}
 
-              <div className="relative">
-                <div className="absolute -top-4 -left-4 w-72 h-72 bg-orange-600/20 rounded-full blur-3xl" />
-                <div className="relative bg-zinc-900 border border-zinc-800 rounded-xl p-6 space-y-4">
-                  <div className="flex items-center justify-between">
-                    <span className="px-2.5 py-1 rounded-full bg-zinc-800 border border-zinc-700 text-xs text-zinc-400">
-                      Week 0
-                    </span>
-                    <span className="text-xs text-zinc-500">Question 4 / 10</span>
-                  </div>
-                  <div className="h-2 rounded-full bg-zinc-800 overflow-hidden">
-                    <div className="h-full w-2/5 rounded-full bg-[#C2410C]" />
-                  </div>
-                  <p className="text-base font-medium text-white leading-snug">
-                    The full form of SDGs is ___.
-                  </p>
-                  <div className="space-y-2">
-                    {previewOptions.map(option => (
-                      <div
-                        key={option.label}
-                        className={`flex items-center gap-3 p-3 border-2 rounded-lg text-sm ${
-                          option.state === 'correct'
-                            ? 'border-emerald-500 bg-emerald-500/10 text-emerald-400'
-                            : 'border-zinc-700 text-zinc-400'
-                        }`}
-                      >
-                        <span className="flex-shrink-0 w-6 h-6 flex items-center justify-center rounded bg-zinc-800 font-medium text-xs text-zinc-300">
-                          {option.label}
-                        </span>
-                        <span className="flex-1">{option.text}</span>
-                        {option.state === 'correct' && (
-                          <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="3" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
-                            <path d="M20 6 9 17l-5-5" />
-                          </svg>
-                        )}
-                      </div>
-                    ))}
-                  </div>
-                </div>
-              </div>
-            </div>
-          </div>
-        </section>
+export default function LandingPage() {
+  return (
+    <div className="landing relative min-h-screen overflow-x-clip bg-[#07070a] text-zinc-100 selection:bg-orange-500/30">
+      <LandingNav />
 
-        {/* Stats */}
-        <section className="border-y border-zinc-800 bg-zinc-900/50">
-          <div className="max-w-6xl mx-auto px-6 py-12">
-            <div className="grid grid-cols-3 gap-8">
-              {stats.map((stat, i) => (
-                <div key={i} className="text-center">
-                  <div className="text-4xl md:text-5xl font-serif font-bold text-white">
-                    {stat.value}
-                  </div>
-                  <div className="text-sm text-zinc-500 mt-1 uppercase tracking-wider">
-                    {stat.label}
-                  </div>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
+      <main>
+        {/* ───────────── Hero ───────────── */}
+        <section className="relative px-6 pb-20 pt-36 sm:pt-44">
+          {/* background: grid + aurora */}
+          <div className="landing-grid pointer-events-none absolute inset-0 [mask-image:radial-gradient(ellipse_70%_60%_at_50%_0%,black,transparent)]" />
+          <div className="landing-aurora pointer-events-none absolute left-1/2 top-[-12rem] h-[36rem] w-[60rem] -translate-x-1/2 rounded-full bg-[conic-gradient(from_180deg_at_50%_50%,rgba(234,88,12,0.35),rgba(251,191,36,0.12),rgba(124,58,237,0.18),rgba(234,88,12,0.35))] blur-[120px]" />
 
-        {/* Features */}
-        <section className="px-6 py-24">
-          <div className="max-w-6xl mx-auto">
-            <div className="mb-16">
-              <h2 className="text-3xl md:text-4xl font-serif font-bold text-white">
-                How It Works
-              </h2>
-            </div>
-            <div className="grid md:grid-cols-3 gap-8">
-              {features.map((feature, i) => (
-                <div
-                  key={i}
-                  className="group bg-zinc-900 border border-zinc-800 p-8 hover:border-[#C2410C] transition-all duration-300 rounded-xl"
-                >
-                  <div className="text-4xl mb-4">{feature.icon}</div>
-                  <h3 className="text-xl font-bold text-white mb-2">
-                    {feature.title}
-                  </h3>
-                  <p className="text-zinc-400 leading-relaxed">
-                    {feature.description}
-                  </p>
-                </div>
-              ))}
-            </div>
-          </div>
-        </section>
-
-        {/* Contributing */}
-        <section className="px-6 py-24 border-t border-zinc-800">
-          <div className="max-w-3xl mx-auto text-center space-y-6">
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-white">
-              Want to Contribute?
-            </h2>
-            <p className="text-zinc-400 text-lg">
-              Found a mistake, or want to add questions for a new week or even a
-              whole new subject? MockIt is open source — everyone preparing for
-              a MOOC exam can help make it better.
-            </p>
-            <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer">
-              <Button className="bg-[#C2410C] hover:bg-[#9A3412] text-white px-10 h-14 text-lg rounded-none">
-                <svg xmlns="http://www.w3.org/2000/svg" width="22" height="22" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-                </svg>
-                View Repository on GitHub
-              </Button>
-            </a>
-          </div>
-        </section>
-
-        {/* CTA */}
-        <section className="px-6 py-24 bg-gradient-to-b from-zinc-900 to-black">
-          <div className="max-w-3xl mx-auto text-center space-y-8">
-            <h2 className="text-3xl md:text-4xl font-serif font-bold text-white">
-              Ready to Start Practicing?
-            </h2>
-            <p className="text-zinc-400 text-lg">
-              Select your weeks and choose a mode that fits your study goals.
-            </p>
-            <Link href="/practice">
-              <Button className="bg-[#C2410C] hover:bg-[#9A3412] text-white px-10 h-14 text-lg rounded-none">
-                Start Now
-              </Button>
+          <div className="relative mx-auto max-w-4xl text-center">
+            <Link
+              href="/practice"
+              className="landing-fade-up group inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.04] py-1 pl-1 pr-3 text-xs text-zinc-300 backdrop-blur transition-colors hover:border-white/20"
+            >
+              <span className="rounded-full bg-orange-500/15 px-2 py-0.5 font-medium text-orange-300">New</span>
+              Weeks {weekRange} live for every course
+              <ArrowRight className="size-3 text-zinc-500 transition-transform group-hover:translate-x-0.5" />
             </Link>
-          </div>
-        </section>
 
-        {/* Developed by */}
-        <section className="px-6 py-16 border-t border-zinc-800 bg-zinc-900/50">
-          <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-center gap-6 text-center sm:text-left">
-            {avatarOk ? (
-              <Image
-                src="/avatar.jpg"
-                alt="Abhishek"
-                width={88}
-                height={88}
-                className="w-[88px] h-[88px] rounded-full border-2 border-zinc-700 object-cover"
-                onError={() => setAvatarOk(false)}
-              />
-            ) : (
-              <div className="w-[88px] h-[88px] rounded-full border-2 border-zinc-700 bg-zinc-800 flex items-center justify-center text-3xl font-serif font-bold text-[#C2410C]">
-                A
-              </div>
-            )}
-            <div className="space-y-1">
-              <p className="text-xs uppercase tracking-wider text-zinc-500">Developed by</p>
-              <p className="text-2xl font-serif font-bold text-white">Abhishek</p>
-              <p className="text-sm text-zinc-400">
-                Built with ❤️ to help students ace their MOOC exams.
-              </p>
-            </div>
-            <div className="flex gap-3 sm:ml-4">
+            <h1
+              className="landing-fade-up mt-7 text-balance text-5xl font-semibold leading-[1.02] tracking-[-0.04em] text-white sm:text-7xl"
+              style={{ animationDelay: '80ms' }}
+            >
+              Practice your MOOC exam
+              <br className="hidden sm:block" />{' '}
+              <span className="bg-gradient-to-r from-orange-300 via-orange-500 to-amber-300 bg-clip-text text-transparent">
+                before you sit it.
+              </span>
+            </h1>
+
+            <p
+              className="landing-fade-up mx-auto mt-6 max-w-xl text-pretty text-base leading-relaxed text-zinc-400 sm:text-lg"
+              style={{ animationDelay: '160ms' }}
+            >
+              {totalQuestions} week-by-week questions with instant feedback, self-tests and
+              full mock exams. Free, open source, and no sign-up.
+            </p>
+
+            <div
+              className="landing-fade-up mt-9 flex flex-col items-center justify-center gap-3 sm:flex-row"
+              style={{ animationDelay: '240ms' }}
+            >
+              <Link
+                href="/practice"
+                className="group relative inline-flex h-12 items-center gap-2 rounded-full bg-gradient-to-b from-orange-500 to-orange-600 px-7 text-[15px] font-medium text-white shadow-[0_0_0_1px_rgba(255,255,255,0.12)_inset,0_10px_40px_-10px_rgba(234,88,12,0.8)] transition-all hover:shadow-[0_0_0_1px_rgba(255,255,255,0.2)_inset,0_10px_50px_-8px_rgba(234,88,12,1)]"
+              >
+                Start practicing free
+                <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+              </Link>
               <a
                 href={GITHUB_URL}
                 target="_blank"
                 rel="noopener noreferrer"
-                aria-label="GitHub repository"
-                className="w-11 h-11 rounded-full border border-zinc-700 flex items-center justify-center text-zinc-400 hover:text-white hover:border-zinc-500 transition-colors"
+                className="inline-flex h-12 items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-6 text-[15px] font-medium text-zinc-200 backdrop-blur transition-colors hover:border-white/20 hover:bg-white/[0.06]"
               >
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z" />
-                </svg>
+                <GitHubIcon className="size-4" />
+                Star on GitHub
               </a>
-              <a
-                href={LINKEDIN_URL}
-                target="_blank"
-                rel="noopener noreferrer"
-                aria-label="LinkedIn profile"
-                className="w-11 h-11 rounded-full border border-zinc-700 flex items-center justify-center text-zinc-400 hover:text-white hover:border-zinc-500 transition-colors"
-              >
-                <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
-                  <path d="M20.447 20.452h-3.554v-5.569c0-1.328-.027-3.037-1.852-3.037-1.853 0-2.136 1.445-2.136 2.939v5.667H9.351V9h3.414v1.561h.046c.477-.9 1.637-1.85 3.37-1.85 3.601 0 4.267 2.37 4.267 5.455v6.286zM5.337 7.433a2.062 2.062 0 0 1-2.063-2.065 2.064 2.064 0 1 1 2.063 2.065zm1.782 13.019H3.555V9h3.564v11.452zM22.225 0H1.771C.792 0 0 .774 0 1.729v20.542C0 23.227.792 24 1.771 24h20.451C23.2 24 24 23.227 24 22.271V1.729C24 .774 23.2 0 22.222 0h.003z" />
-                </svg>
-              </a>
+            </div>
+
+            <ul
+              className="landing-fade-up mt-8 flex flex-wrap items-center justify-center gap-x-6 gap-y-2 text-xs text-zinc-500"
+              style={{ animationDelay: '320ms' }}
+            >
+              {['No account needed', 'Works on mobile', 'Options reshuffled every attempt'].map(t => (
+                <li key={t} className="flex items-center gap-1.5">
+                  <Check className="size-3.5 text-orange-400" strokeWidth={2.5} />
+                  {t}
+                </li>
+              ))}
+            </ul>
+          </div>
+
+          <div className="landing-fade-up relative mt-16 sm:mt-20" style={{ animationDelay: '420ms' }}>
+            <HeroDemo />
+          </div>
+        </section>
+
+        {/* ───────────── Courses strip ───────────── */}
+        <section className="relative px-6 py-12">
+          <div className="mx-auto max-w-5xl">
+            <p className="text-center text-xs font-medium uppercase tracking-[0.2em] text-zinc-600">
+              Courses you can practice today
+            </p>
+            <div className="mt-6 grid gap-3 sm:grid-cols-2">
+              {subjects.map(s => (
+                <Link
+                  key={s.id}
+                  href={`/practice?subject=${s.id}`}
+                  className="group flex items-center gap-4 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4 transition-colors hover:border-white/15 hover:bg-white/[0.04]"
+                >
+                  <span className="grid size-11 shrink-0 place-items-center rounded-xl border border-white/10 bg-white/[0.04] text-xl">
+                    {s.icon}
+                  </span>
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-medium text-white">{s.title}</p>
+                    <p className="truncate text-xs text-zinc-500">{s.subtitle}</p>
+                  </div>
+                  <span className="shrink-0 rounded-full border border-white/10 px-2.5 py-1 text-[11px] text-zinc-400">
+                    {s.questions.length} Qs
+                  </span>
+                  <ArrowUpRight className="size-4 shrink-0 text-zinc-600 transition-all group-hover:-translate-y-0.5 group-hover:translate-x-0.5 group-hover:text-white" />
+                </Link>
+              ))}
             </div>
           </div>
         </section>
 
-        {/* Footer */}
-        <footer className="px-6 py-8 border-t border-zinc-800">
-          <div className="max-w-6xl mx-auto flex flex-col items-center gap-4">
-            <a
-              href="https://github.com/Rutetid/mockit"
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center gap-2 text-sm text-zinc-500 hover:text-white transition-colors"
-            >
-              <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="currentColor" className="w-4 h-4">
-                <path d="M12 0c-6.626 0-12 5.373-12 12 0 5.302 3.438 9.8 8.207 11.387.599.111.793-.261.793-.577v-2.234c-3.338.726-4.033-1.416-4.033-1.416-.546-1.387-1.333-1.756-1.333-1.756-1.089-.745.083-.729.083-.729 1.205.084 1.839 1.237 1.839 1.237 1.07 1.834 2.807 1.304 3.492.997.107-.775.418-1.305.762-1.604-2.665-.305-5.467-1.334-5.467-5.931 0-1.311.469-2.381 1.236-3.221-.124-.303-.535-1.524.117-3.176 0 0 1.008-.322 3.301 1.23.957-.266 1.983-.399 3.003-.404 1.02.005 2.047.138 3.006.404 2.291-1.552 3.297-1.23 3.297-1.23.653 1.653.242 2.874.118 3.176.77.84 1.235 1.911 1.235 3.221 0 4.609-2.807 5.624-5.479 5.921.43.372.823 1.102.823 2.222v3.293c0 .319.192.694.801.576 4.765-1.589 8.199-6.086 8.199-11.386 0-6.627-5.373-12-12-12z"/>
-              </svg>
-              GitHub
-            </a>
-            <div className="text-sm text-zinc-500 text-center">
-              © 2026 MockIt. Made with ❤️ by{" "}
-              <a
-                href="https://www.linkedin.com/in/abhishek-anand-094799251/"
-                target="_blank"
-                rel="noopener noreferrer"
-                className="text-zinc-400 hover:text-white transition-colors"
+        {/* ───────────── Features bento ───────────── */}
+        <section id="features" className="relative scroll-mt-24 px-6 py-24">
+          <div className="mx-auto max-w-5xl">
+            <div className="mx-auto max-w-2xl text-center">
+              <SectionLabel>Features</SectionLabel>
+              <h2 className="mt-5 text-balance text-3xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
+                Three ways to practice, one place to prepare
+              </h2>
+              <p className="mt-4 text-zinc-400">
+                Move from learning the material to proving you know it, at your own pace.
+              </p>
+            </div>
+
+            <div className="mt-14 grid gap-3 md:grid-cols-6">
+              <BentoCard
+                className="md:col-span-4"
+                icon={BookOpen}
+                title="Study mode"
+                body="See the right answer the moment you choose. Ideal for working through a week for the first time."
               >
-                Abhishek
-              </a>
+                <div className="space-y-2">
+                  <div className="flex items-center gap-3 rounded-lg border border-white/[0.07] px-3 py-2 text-sm text-zinc-500">
+                    <span className="grid size-5 place-items-center rounded bg-rose-500/15 text-rose-300">
+                      <X className="size-3" strokeWidth={3} />
+                    </span>
+                    Operant conditioning
+                  </div>
+                  <div className="flex items-center gap-3 rounded-lg border border-emerald-500/40 bg-emerald-500/[0.07] px-3 py-2 text-sm text-emerald-300">
+                    <span className="grid size-5 place-items-center rounded bg-emerald-500/20">
+                      <Check className="size-3" strokeWidth={3} />
+                    </span>
+                    Classical conditioning
+                  </div>
+                </div>
+              </BentoCard>
+
+              <BentoCard
+                className="md:col-span-2"
+                icon={Target}
+                title="Exam mode"
+                body="75 random questions drawn from every week, like the real thing."
+              >
+                <div className="flex items-end gap-1">
+                  {[40, 65, 50, 80, 58, 90, 72].map((h, i) => (
+                    <span
+                      key={i}
+                      className="flex-1 rounded-sm bg-gradient-to-t from-orange-600/40 to-orange-400/80"
+                      style={{ height: `${h * 0.6}px` }}
+                    />
+                  ))}
+                </div>
+              </BentoCard>
+
+              <BentoCard
+                className="md:col-span-2"
+                icon={PenLine}
+                title="Test mode"
+                body="Answer everything, submit once, and get your score with a full review."
+              >
+                <div className="flex items-baseline gap-1.5">
+                  <span className="bg-gradient-to-b from-white to-zinc-500 bg-clip-text text-4xl font-semibold tracking-tight text-transparent">
+                    8/10
+                  </span>
+                  <span className="text-xs text-zinc-500">Week 4</span>
+                </div>
+              </BentoCard>
+
+              <BentoCard
+                className="md:col-span-2"
+                icon={RotateCcw}
+                title="Retry what you missed"
+                body="After a test, run only the questions you got wrong until they stick."
+              />
+
+              <BentoCard
+                className="md:col-span-2"
+                icon={Shuffle}
+                title="Shuffled every time"
+                body="Questions and options are reshuffled on each attempt, so you learn content, not positions."
+              />
+
+              <BentoCard
+                className="md:col-span-3"
+                icon={Layers}
+                title="Practice by week"
+                body="Choose any mix of weeks to focus your revision where you need it."
+              >
+                <div className="flex flex-wrap gap-1.5">
+                  {allWeeks.map(w => (
+                    <span
+                      key={w}
+                      className={`rounded-md border px-2 py-1 text-[11px] ${
+                        [2, 3, 4, 7].includes(w)
+                          ? 'border-orange-500/40 bg-orange-500/10 text-orange-200'
+                          : 'border-white/[0.07] text-zinc-500'
+                      }`}
+                    >
+                      W{w}
+                    </span>
+                  ))}
+                </div>
+              </BentoCard>
+
+              <BentoCard
+                className="md:col-span-3"
+                icon={Smartphone}
+                title="Made for your phone"
+                body="Revise on the bus or between classes. Your course choice is saved on the device."
+              />
+            </div>
+          </div>
+        </section>
+
+        {/* ───────────── How it works ───────────── */}
+        <section id="how" className="relative scroll-mt-24 px-6 py-24">
+          <div className="mx-auto max-w-5xl">
+            <div className="mx-auto max-w-2xl text-center">
+              <SectionLabel>How it works</SectionLabel>
+              <h2 className="mt-5 text-balance text-3xl font-semibold tracking-[-0.03em] text-white sm:text-5xl">
+                From zero to practicing in under a minute
+              </h2>
+            </div>
+
+            <div className="relative mt-14 grid gap-3 md:grid-cols-3">
+              <div className="pointer-events-none absolute left-0 right-0 top-[2.15rem] hidden h-px bg-gradient-to-r from-transparent via-white/15 to-transparent md:block" />
+              {steps.map(s => (
+                <div key={s.n} className="relative rounded-2xl border border-white/[0.07] bg-[#0b0b0f] p-6">
+                  <span className="relative inline-grid h-8 place-items-center rounded-full border border-orange-500/30 bg-orange-500/10 px-3 font-mono text-xs text-orange-300">
+                    {s.n}
+                  </span>
+                  <h3 className="mt-5 text-base font-semibold text-white">{s.title}</h3>
+                  <p className="mt-1.5 text-sm leading-relaxed text-zinc-400">{s.body}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* ───────────── Stats ───────────── */}
+        <section className="px-6 py-12">
+          <div className="mx-auto grid max-w-5xl grid-cols-2 overflow-hidden rounded-2xl border border-white/[0.07] md:grid-cols-4">
+            {stats.map((s, i) => (
+              <div
+                key={s.label}
+                className={`bg-white/[0.015] px-6 py-8 text-center ${i % 2 === 1 ? 'border-l border-white/[0.07]' : ''} ${i >= 2 ? 'border-t border-white/[0.07] md:border-t-0' : ''} ${i === 2 ? 'md:border-l' : ''}`}
+              >
+                <div className="bg-gradient-to-b from-white to-zinc-500 bg-clip-text text-4xl font-semibold tracking-tight text-transparent sm:text-5xl">
+                  {s.value}
+                </div>
+                <div className="mt-2 text-xs uppercase tracking-wider text-zinc-500">{s.label}</div>
+              </div>
+            ))}
+          </div>
+        </section>
+
+        {/* ───────────── Open source ───────────── */}
+        <section id="open-source" className="scroll-mt-24 px-6 py-24">
+          <div className="relative mx-auto max-w-5xl overflow-hidden rounded-3xl border border-white/10 bg-[#0b0b0f] p-8 sm:p-14">
+            <div className="landing-grid pointer-events-none absolute inset-0 opacity-60 [mask-image:radial-gradient(ellipse_at_top_right,black,transparent_70%)]" />
+            <div className="pointer-events-none absolute -right-24 -top-24 size-80 rounded-full bg-orange-600/25 blur-[100px]" />
+            <div className="relative grid items-center gap-10 md:grid-cols-[1.4fr_1fr]">
+              <div>
+                <SectionLabel>Open source</SectionLabel>
+                <h2 className="mt-5 text-balance text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
+                  Built by students, improved by everyone
+                </h2>
+                <p className="mt-4 max-w-lg text-zinc-400">
+                  Spotted a wrong answer, or want to add a new week or a whole new course?
+                  MockIt lives on GitHub and every fix helps the next person preparing.
+                </p>
+                <div className="mt-8 flex flex-wrap gap-3">
+                  <a
+                    href={GITHUB_URL}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex h-11 items-center gap-2 rounded-full bg-white px-5 text-sm font-medium text-zinc-950 transition-colors hover:bg-zinc-200"
+                  >
+                    <GitHubIcon className="size-4" />
+                    View repository
+                  </a>
+                  <Link
+                    href="/feedback"
+                    className="inline-flex h-11 items-center gap-2 rounded-full border border-white/10 px-5 text-sm font-medium text-zinc-200 transition-colors hover:border-white/20 hover:bg-white/[0.04]"
+                  >
+                    Report an issue
+                  </Link>
+                </div>
+              </div>
+
+              <div className="rounded-xl border border-white/10 bg-black/40 p-4 font-mono text-[12px] leading-relaxed text-zinc-500 backdrop-blur">
+                <div className="mb-3 flex gap-1.5">
+                  <span className="size-2 rounded-full bg-zinc-700" />
+                  <span className="size-2 rounded-full bg-zinc-700" />
+                  <span className="size-2 rounded-full bg-zinc-700" />
+                </div>
+                <p><span className="text-orange-400">$</span> git clone github.com/Rutetid/mockit</p>
+                <p><span className="text-orange-400">$</span> npm install</p>
+                <p><span className="text-orange-400">$</span> npm run dev</p>
+                <p className="mt-2 text-emerald-400/80">✓ Ready on localhost:3000</p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        {/* ───────────── Final CTA ───────────── */}
+        <section className="relative px-6 pb-28 pt-8">
+          <div className="pointer-events-none absolute inset-x-0 bottom-0 h-[28rem] bg-[radial-gradient(50%_60%_at_50%_100%,rgba(234,88,12,0.22),transparent)]" />
+          <div className="relative mx-auto max-w-3xl text-center">
+            <h2 className="text-balance text-4xl font-semibold tracking-[-0.04em] text-white sm:text-6xl">
+              Your exam is coming.
+              <br />
+              <span className="text-zinc-500">Start revising today.</span>
+            </h2>
+            <Link
+              href="/practice"
+              className="group mt-10 inline-flex h-12 items-center gap-2 rounded-full bg-gradient-to-b from-orange-500 to-orange-600 px-7 text-[15px] font-medium text-white shadow-[0_0_0_1px_rgba(255,255,255,0.12)_inset,0_10px_40px_-10px_rgba(234,88,12,0.8)] transition-all hover:shadow-[0_0_0_1px_rgba(255,255,255,0.2)_inset,0_10px_50px_-8px_rgba(234,88,12,1)]"
+            >
+              Start practicing free
+              <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+            </Link>
+          </div>
+        </section>
+
+        {/* ───────────── Footer ───────────── */}
+        <footer className="border-t border-white/[0.06] px-6 py-10">
+          <div className="mx-auto flex max-w-5xl flex-col items-center justify-between gap-6 sm:flex-row">
+            <DeveloperCard />
+            <div className="flex flex-col items-center gap-2 text-xs text-zinc-600 sm:items-end">
+              <div className="flex gap-5 text-zinc-500">
+                <Link href="/practice" className="hover:text-white">Practice</Link>
+                <Link href="/feedback" className="hover:text-white">Feedback</Link>
+                <a href={GITHUB_URL} target="_blank" rel="noopener noreferrer" className="hover:text-white">GitHub</a>
+              </div>
+              <p>© {new Date().getFullYear()} MockIt. Free for every student.</p>
             </div>
           </div>
         </footer>
