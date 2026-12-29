@@ -1,10 +1,11 @@
 'use client';
 
-import { useState, useEffect, useRef, Suspense } from 'react';
+import { useState, useEffect, Suspense } from 'react';
 import { useSearchParams } from 'next/navigation';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
-import { Navbar } from '@/components/navbar';
+import { ArrowRight, BookOpen, Megaphone, PenLine, Target, X } from 'lucide-react';
+import { AppShell, PageLoading } from '@/components/app-shell';
+import { PrimaryButton } from '@/components/quiz/quiz-header';
+import { CourseSelect } from '@/components/practice/course-select';
 import {
   subjects,
   getSubject,
@@ -18,34 +19,57 @@ type Mode = 'study' | 'test' | 'exam';
 
 const NOTICE_KEY = 'mockit.notice.week12';
 
+const modes: { id: Mode; title: string; blurb: string; icon: typeof BookOpen; tone: string }[] = [
+  {
+    id: 'study',
+    title: 'Study',
+    blurb: 'Answer revealed instantly',
+    icon: BookOpen,
+    tone: 'border-emerald-500/50 bg-emerald-500/[0.07] text-emerald-300 shadow-[0_0_0_3px_rgba(16,185,129,0.08)]',
+  },
+  {
+    id: 'test',
+    title: 'Test',
+    blurb: 'Score when you submit',
+    icon: PenLine,
+    tone: 'border-sky-500/50 bg-sky-500/[0.07] text-sky-300 shadow-[0_0_0_3px_rgba(14,165,233,0.08)]',
+  },
+  {
+    id: 'exam',
+    title: 'Exam',
+    blurb: '75 random questions',
+    icon: Target,
+    tone: 'border-orange-500/50 bg-orange-500/[0.07] text-orange-300 shadow-[0_0_0_3px_rgba(249,115,22,0.08)]',
+  },
+];
+
+function Step({ n, title, aside, children, dim = false }: { n: number; title: string; aside?: React.ReactNode; children: React.ReactNode; dim?: boolean }) {
+  return (
+    <section
+      className={`rounded-2xl border border-white/[0.07] bg-gradient-to-b from-white/[0.035] to-white/[0.01] p-5 transition-opacity sm:p-6 ${dim ? 'opacity-50' : ''}`}
+    >
+      <div className="mb-4 flex items-center gap-3">
+        <span className="grid size-6 place-items-center rounded-full border border-white/10 bg-white/[0.04] font-mono text-[11px] text-zinc-400">
+          {n}
+        </span>
+        <h2 className="flex-1 text-sm font-medium text-white">{title}</h2>
+        {aside}
+      </div>
+      {children}
+    </section>
+  );
+}
+
 function PracticeContent() {
   const searchParams = useSearchParams();
   const [subjectId, setSubjectId] = useState<string>(DEFAULT_SUBJECT_ID);
   const [selectedWeeks, setSelectedWeeks] = useState<number[]>([]);
   const [selectedMode, setSelectedMode] = useState<Mode | null>(null);
   const [showNotice, setShowNotice] = useState(false);
-  const [dropdownOpen, setDropdownOpen] = useState(false);
-  const dropdownRef = useRef<HTMLDivElement>(null);
 
   const subject = getSubject(subjectId);
-
-  useEffect(() => {
-    if (!dropdownOpen) return;
-    const handlePointerDown = (e: PointerEvent) => {
-      if (dropdownRef.current && !dropdownRef.current.contains(e.target as Node)) {
-        setDropdownOpen(false);
-      }
-    };
-    const handleEscape = (e: KeyboardEvent) => {
-      if (e.key === 'Escape') setDropdownOpen(false);
-    };
-    document.addEventListener('pointerdown', handlePointerDown);
-    document.addEventListener('keydown', handleEscape);
-    return () => {
-      document.removeEventListener('pointerdown', handlePointerDown);
-      document.removeEventListener('keydown', handleEscape);
-    };
-  }, [dropdownOpen]);
+  const availableWeeks = getSubjectWeeks(subject);
+  const isExam = selectedMode === 'exam';
 
   useEffect(() => {
     const resolved = resolveSubjectId(searchParams.get('subject'));
@@ -80,27 +104,15 @@ function PracticeContent() {
   };
 
   const toggleWeek = (week: number) => {
-    if (selectedMode === 'exam') return;
+    if (isExam) return;
     setSelectedWeeks(prev =>
       prev.includes(week) ? prev.filter(w => w !== week) : [...prev, week].sort((a, b) => a - b)
     );
   };
 
   const handleSelectMode = (mode: Mode) => {
-    if (mode === 'exam') {
-      setSelectedWeeks([]);
-    }
+    if (mode === 'exam') setSelectedWeeks([]);
     setSelectedMode(mode);
-  };
-
-  const availableWeeks = getSubjectWeeks(subject);
-
-  const selectAll = () => {
-    setSelectedWeeks(availableWeeks);
-  };
-
-  const clearAll = () => {
-    setSelectedWeeks([]);
   };
 
   const handleStart = () => {
@@ -110,244 +122,153 @@ function PracticeContent() {
     if (selectedMode !== 'exam' && selectedWeeks.length > 0) {
       params.set('weeks', selectedWeeks.join(','));
     }
-    const query = params.toString();
-    const path = selectedMode === 'exam' ? 'exam' : selectedMode;
-    window.location.href = `/${path}?${query}`;
+    window.location.href = `/${selectedMode}?${params.toString()}`;
   };
 
+  const questionCount = isExam
+    ? Math.min(75, subject.questions.length)
+    : selectedWeeks.length > 0
+      ? subject.questions.filter(q => selectedWeeks.includes(q.week)).length
+      : subject.questions.length;
+
   return (
-    <div className="min-h-screen bg-[#0C0C0C] text-zinc-100">
-      <Navbar />
-      <main className="pt-20 pb-12 px-4">
-        <div className="max-w-md mx-auto space-y-6">
-          <div className="text-center py-6 border-b border-zinc-800">
-            <p className="text-sm text-zinc-500">MOOC Course</p>
-            <h1 className="text-lg font-semibold text-white mt-1">
-              {subject.title}
-            </h1>
-            <p className="text-sm text-zinc-400 mt-2">
-              {subject.subtitle}
-            </p>
-            <div className="mt-3 inline-flex items-center gap-2 px-3 py-1.5 rounded-full bg-emerald-500/10 text-emerald-400 text-xs font-medium">
-              <span>✨</span>
-              <span>All the best for your MOOC Exams!</span>
-              <span>✨</span>
-            </div>
+    <div className="mx-auto max-w-2xl">
+      <div className="mb-8 text-center">
+        <h1 className="text-balance text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">Set up your session</h1>
+        <p className="mt-2 text-sm text-zinc-400">Pick a course, a mode and the weeks you want to cover. Good luck with your exams!</p>
+      </div>
+
+      {showNotice && (
+        <div
+          role="status"
+          className="mb-4 flex items-center gap-3 rounded-2xl border border-orange-500/25 bg-orange-500/[0.07] px-4 py-3"
+        >
+          <span className="grid size-8 shrink-0 place-items-center rounded-lg bg-orange-500/15 text-orange-300">
+            <Megaphone className="size-4" />
+          </span>
+          <p className="flex-1 text-sm leading-relaxed text-orange-100/90">
+            Week 12 has been updated, thanks for your feedback!
+          </p>
+          <button
+            type="button"
+            onClick={dismissNotice}
+            aria-label="Dismiss notice"
+            className="grid size-7 place-items-center rounded-full text-orange-200/60 transition-colors hover:bg-white/5 hover:text-white"
+          >
+            <X className="size-4" />
+          </button>
+        </div>
+      )}
+
+      <div className="space-y-3">
+        <Step n={1} title="Course">
+          <CourseSelect subjects={subjects} value={subjectId} onChange={handleSelectSubject} />
+        </Step>
+
+        <Step n={2} title="Mode">
+          <div role="radiogroup" aria-label="Mode" className="grid grid-cols-3 gap-2">
+            {modes.map(m => {
+              const active = selectedMode === m.id;
+              return (
+                <button
+                  key={m.id}
+                  type="button"
+                  role="radio"
+                  aria-checked={active}
+                  onClick={() => handleSelectMode(m.id)}
+                  className={`flex flex-col items-start rounded-xl border p-3 text-left transition-all sm:p-4 ${
+                    active ? m.tone : 'border-white/[0.08] text-zinc-400 hover:border-white/20 hover:bg-white/[0.03]'
+                  }`}
+                >
+                  <m.icon className="size-5" />
+                  <span className={`mt-3 text-sm font-medium ${active ? '' : 'text-white'}`}>{m.title}</span>
+                  <span className="mt-0.5 text-[11px] leading-snug text-zinc-500 sm:text-xs">{m.blurb}</span>
+                </button>
+              );
+            })}
           </div>
+        </Step>
 
-          {showNotice && (
-            <div
-              role="status"
-              className="flex items-start gap-3 p-4 rounded-xl border border-[#C2410C]/40 bg-[#C2410C]/10"
-            >
-              <span className="text-base leading-none mt-0.5" aria-hidden="true">📢</span>
-              <p className="flex-1 text-sm text-orange-200 leading-relaxed">
-                Week 12 has been updated, thanks for your feedback!
-              </p>
-              <button
-                type="button"
-                onClick={dismissNotice}
-                aria-label="Dismiss notice"
-                className="text-orange-300/70 hover:text-white transition-colors text-sm leading-none"
-              >
-                ✕
-              </button>
-            </div>
-          )}
-
-          <Card className="bg-zinc-900 border-zinc-800 overflow-visible">
-            <CardHeader className="pb-3">
-              <CardTitle className="text-lg text-white">Select Subject</CardTitle>
-            </CardHeader>
-            <CardContent className="space-y-2">
-              <div className="relative z-40" ref={dropdownRef}>
+        <Step
+          n={3}
+          title="Weeks"
+          dim={isExam}
+          aside={
+            !isExam && (
+              <div className="flex items-center gap-1 text-xs">
                 <button
                   type="button"
-                  id="subject-select"
-                  onClick={() => setDropdownOpen(open => !open)}
-                  aria-haspopup="listbox"
-                  aria-expanded={dropdownOpen}
-                  className="relative w-full h-12 px-4 pr-10 rounded-xl bg-zinc-800 border border-zinc-700 text-white text-sm font-medium flex items-center gap-2 text-left hover:border-zinc-500 focus:outline-none focus:border-[#C2410C] transition-colors cursor-pointer"
+                  onClick={() => setSelectedWeeks(availableWeeks)}
+                  className="rounded-full px-2.5 py-1 text-zinc-400 transition-colors hover:bg-white/5 hover:text-white"
                 >
-                  <span aria-hidden="true">{subject.icon}</span>
-                  <span className="flex-1 truncate">{subject.title}</span>
-                  <svg
-                    xmlns="http://www.w3.org/2000/svg"
-                    width="14"
-                    height="14"
-                    viewBox="0 0 24 24"
-                    fill="none"
-                    stroke="currentColor"
-                    strokeWidth="2"
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                    className={`absolute right-4 top-1/2 -translate-y-1/2 text-zinc-500 transition-transform ${dropdownOpen ? 'rotate-180' : ''}`}
-                    aria-hidden="true"
-                  >
-                    <path d="m6 9 6 6 6-6" />
-                  </svg>
+                  All
                 </button>
-
-                {dropdownOpen && (
-                  <ul
-                    role="listbox"
-                    aria-label="Select subject"
-                    className="absolute left-0 right-0 top-full mt-2 z-40 rounded-xl border border-zinc-700 bg-zinc-800 shadow-2xl shadow-black/50 overflow-hidden"
-                  >
-                    {subjects.map((s, index) => {
-                      const isSelected = s.id === subjectId;
-                      return (
-                        <li key={s.id}>
-                          {index > 0 && <div className="h-px bg-zinc-700/60" />}
-                          <button
-                            type="button"
-                            role="option"
-                            aria-selected={isSelected}
-                            onClick={() => {
-                              handleSelectSubject(s.id);
-                              setDropdownOpen(false);
-                            }}
-                            className={`w-full px-4 py-3 flex items-center gap-3 text-left transition-colors ${
-                              isSelected ? 'bg-[#C2410C]/10' : 'hover:bg-zinc-700/40'
-                            }`}
-                          >
-                            <span className="text-lg" aria-hidden="true">{s.icon}</span>
-                            <span className="flex-1 min-w-0">
-                              <span className={`block text-sm font-medium ${isSelected ? 'text-[#F97316]' : 'text-white'}`}>
-                                {s.title}
-                              </span>
-                              <span className="block text-xs text-zinc-500">
-                                {s.questions.length} questions
-                              </span>
-                            </span>
-                            {isSelected && (
-                              <svg
-                                xmlns="http://www.w3.org/2000/svg"
-                                width="16"
-                                height="16"
-                                viewBox="0 0 24 24"
-                                fill="none"
-                                stroke="currentColor"
-                                strokeWidth="3"
-                                strokeLinecap="round"
-                                strokeLinejoin="round"
-                                className="text-[#F97316] flex-shrink-0"
-                                aria-hidden="true"
-                              >
-                                <path d="M20 6 9 17l-5-5" />
-                              </svg>
-                            )}
-                          </button>
-                        </li>
-                      );
-                    })}
-                  </ul>
-                )}
+                <button
+                  type="button"
+                  onClick={() => setSelectedWeeks([])}
+                  className="rounded-full px-2.5 py-1 text-zinc-400 transition-colors hover:bg-white/5 hover:text-white"
+                >
+                  Clear
+                </button>
               </div>
-              <p className="text-xs text-zinc-500">
-                {subject.questions.length} questions · Weeks {availableWeeks[0]}–{availableWeeks[availableWeeks.length - 1]}
-              </p>
-            </CardContent>
-          </Card>
+            )
+          }
+        >
+          <div className="grid grid-cols-7 gap-1.5 sm:gap-2">
+            {availableWeeks.map(week => {
+              const on = selectedWeeks.includes(week);
+              return (
+                <button
+                  key={week}
+                  type="button"
+                  onClick={() => toggleWeek(week)}
+                  disabled={isExam}
+                  aria-pressed={on}
+                  className={`h-10 rounded-lg border font-mono text-sm transition-all disabled:cursor-not-allowed ${
+                    on
+                      ? 'border-orange-500/60 bg-orange-500 text-white shadow-[0_4px_16px_-4px_rgba(249,115,22,0.6)]'
+                      : 'border-white/[0.08] text-zinc-400 hover:border-white/20 hover:bg-white/[0.04] hover:text-white'
+                  }`}
+                >
+                  {week}
+                </button>
+              );
+            })}
+          </div>
+          <p className="mt-3 text-xs text-zinc-500">
+            {isExam
+              ? 'Exam mode draws from every week.'
+              : selectedWeeks.length === 0
+                ? 'No weeks selected, so every week is included.'
+                : `${selectedWeeks.length} week${selectedWeeks.length > 1 ? 's' : ''} selected.`}
+          </p>
+        </Step>
+      </div>
 
-          <Card className={`bg-zinc-900 border-zinc-800 ${selectedMode === 'exam' ? 'opacity-50' : ''}`}>
-            <CardHeader className="pb-3">
-              <div className="flex justify-between items-center">
-                <CardTitle className="text-lg text-white">Select Weeks</CardTitle>
-                {selectedMode !== 'exam' && (
-                  <div className="flex gap-2 text-xs">
-                    <button onClick={selectAll} className="text-zinc-500 hover:text-white">Select All</button>
-                    <span className="text-zinc-700">|</span>
-                    <button onClick={clearAll} className="text-zinc-500 hover:text-white">Clear</button>
-                  </div>
-                )}
-              </div>
-            </CardHeader>
-            <CardContent>
-              <div className="grid grid-cols-7 gap-2">
-                {availableWeeks.map(week => (
-                  <Button
-                    key={week}
-                    variant={selectedWeeks.includes(week) ? 'default' : 'outline'}
-                    size="sm"
-                    onClick={() => toggleWeek(week)}
-                    disabled={selectedMode === 'exam'}
-                    className={`h-10 ${selectedWeeks.includes(week) ? 'bg-[#C2410C] hover:bg-[#9A3412]' : 'border-zinc-700 text-zinc-400 hover:bg-zinc-800 hover:text-white'}`}
-                  >
-                    {week}
-                  </Button>
-                ))}
-              </div>
-            </CardContent>
-          </Card>
-
-          <Card className={`bg-zinc-900 border-zinc-800 ${selectedMode === 'exam' ? 'bg-zinc-900/50 border-zinc-800/50' : ''}`}>
-            <CardHeader className="pb-3">
-              <CardTitle className="text-lg text-white">Select Mode</CardTitle>
-            </CardHeader>
-            <CardContent className="grid grid-cols-3 gap-3">
-              <button
-                onClick={() => handleSelectMode('study')}
-                className={`p-4 rounded-xl border-2 transition-all ${
-                  selectedMode === 'study'
-                    ? 'border-emerald-500 bg-emerald-500/10'
-                    : 'border-zinc-700 hover:border-zinc-500'
-                }`}
-              >
-                <div className="text-2xl mb-1">📖</div>
-                <div className="text-sm font-medium text-white">Study</div>
-                <div className="text-xs text-zinc-500">Instant feedback</div>
-              </button>
-
-              <button
-                onClick={() => handleSelectMode('test')}
-                className={`p-4 rounded-xl border-2 transition-all ${
-                  selectedMode === 'test'
-                    ? 'border-blue-500 bg-blue-500/10'
-                    : 'border-zinc-700 hover:border-zinc-500'
-                }`}
-              >
-                <div className="text-2xl mb-1">✏️</div>
-                <div className="text-sm font-medium text-white">Test</div>
-                <div className="text-xs text-zinc-500">Score at end</div>
-              </button>
-
-              <button
-                onClick={() => handleSelectMode('exam')}
-                className={`p-4 rounded-xl border-2 transition-all ${
-                  selectedMode === 'exam'
-                    ? 'border-amber-500 bg-amber-500/10'
-                    : 'border-zinc-700 hover:border-zinc-500'
-                }`}
-              >
-                <div className="text-2xl mb-1">🎯</div>
-                <div className="text-sm font-medium text-white">Exam</div>
-                <div className="text-xs text-zinc-500">75 questions</div>
-              </button>
-            </CardContent>
-          </Card>
-
-          <Button
-            onClick={handleStart}
-            className="w-full h-12 text-lg bg-[#C2410C] hover:bg-[#9A3412]"
-            disabled={!selectedMode}
-          >
-            Start {selectedMode ? selectedMode.charAt(0).toUpperCase() + selectedMode.slice(1) : ''}
-          </Button>
+      <div className="sticky bottom-4 z-30 mt-6">
+        <div className="flex items-center gap-3 rounded-full border border-white/10 bg-zinc-950/80 p-1.5 pl-5 shadow-[0_12px_40px_-12px_rgba(0,0,0,0.8)] backdrop-blur-xl">
+          <div className="min-w-0 flex-1 text-xs">
+            <p className="truncate font-medium text-white">
+              {selectedMode ? `${modes.find(m => m.id === selectedMode)!.title} mode` : 'Choose a mode'}
+            </p>
+            <p className="truncate text-zinc-500">{questionCount} questions</p>
+          </div>
+          <PrimaryButton onClick={handleStart} disabled={!selectedMode} className="group h-11 px-6 text-sm">
+            Start
+            <ArrowRight className="size-4 transition-transform group-hover:translate-x-0.5" />
+          </PrimaryButton>
         </div>
-      </main>
+      </div>
     </div>
   );
 }
 
 export default function PracticePage() {
   return (
-    <Suspense fallback={
-      <div className="min-h-screen bg-[#0C0C0C] pt-16 flex items-center justify-center">
-        <div className="text-zinc-500">Loading...</div>
-      </div>
-    }>
-      <PracticeContent />
+    <Suspense fallback={<PageLoading />}>
+      <AppShell>
+        <PracticeContent />
+      </AppShell>
     </Suspense>
   );
 }

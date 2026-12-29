@@ -1,10 +1,16 @@
 'use client';
 
 import { useState } from 'react';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Button } from '@/components/ui/button';
+import { Bug, CheckCircle2, Lightbulb, Loader2, MessageSquarePlus, Send } from 'lucide-react';
+import { AppShell } from '@/components/app-shell';
+import { PrimaryButton } from '@/components/quiz/quiz-header';
 import { Input, Textarea } from '@/components/ui/input';
-import { Navbar } from '@/components/navbar';
+import { GitHubIcon } from '@/components/landing/icons';
+
+const tips = [
+  { icon: Bug, title: 'Wrong answer?', body: 'Tell us the course, week and question text so we can fix it fast.' },
+  { icon: Lightbulb, title: 'Idea or request', body: 'New course, new week or a feature you want. We read everything.' },
+];
 
 export default function FeedbackPage() {
   const [name, setName] = useState('');
@@ -15,7 +21,7 @@ export default function FeedbackPage() {
 
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
-    
+
     if (!name.trim() || !email.trim() || !feedback.trim()) {
       setStatus('error');
       setMessage('Please fill all fields');
@@ -49,74 +55,101 @@ export default function FeedbackPage() {
     }
   };
 
+  const loading = status === 'loading';
+
   return (
-    <div className="min-h-screen bg-[#0C0C0C] text-zinc-100">
-      <Navbar />
-      <main className="pt-20 pb-12 px-4">
-        <div className="max-w-md mx-auto space-y-6">
-          <div className="text-center py-6 border-b border-zinc-800">
-            <h1 className="text-xl font-semibold text-white">Give Feedback or Report Errors</h1>
+    <AppShell>
+      <div className="mx-auto grid max-w-5xl gap-10 md:grid-cols-[1fr_1.15fr] md:gap-14">
+        <div className="md:pt-6">
+          <span className="inline-flex items-center gap-2 rounded-full border border-white/10 bg-white/[0.03] px-3 py-1 text-xs font-medium text-zinc-400">
+            <MessageSquarePlus className="size-3.5 text-orange-400" />
+            Feedback
+          </span>
+          <h1 className="mt-5 text-balance text-3xl font-semibold tracking-[-0.03em] text-white sm:text-4xl">
+            Help make MockIt better
+          </h1>
+          <p className="mt-3 text-zinc-400">Spotted an error or have an idea? Send it over. Every report helps the next student.</p>
+
+          <div className="mt-8 space-y-3">
+            {tips.map(t => (
+              <div key={t.title} className="flex gap-3 rounded-2xl border border-white/[0.07] bg-white/[0.02] p-4">
+                <span className="grid size-9 shrink-0 place-items-center rounded-lg border border-white/10 bg-white/[0.04] text-orange-300">
+                  <t.icon className="size-4" />
+                </span>
+                <div>
+                  <p className="text-sm font-medium text-white">{t.title}</p>
+                  <p className="mt-0.5 text-sm text-zinc-500">{t.body}</p>
+                </div>
+              </div>
+            ))}
           </div>
 
-          <Card className="bg-zinc-900 border-zinc-800">
-            <CardContent className="pt-6">
-              <form onSubmit={handleSubmit} className="space-y-4">
-                <div className="space-y-2">
-                  <label className="text-sm text-zinc-400">Name</label>
-                  <Input
-                    value={name}
-                    onChange={(e) => setName(e.target.value)}
-                    placeholder="Your name"
-                    className="bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500"
-                    disabled={status === 'loading'}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-sm text-zinc-400">Email</label>
-                  <Input
-                    type="email"
-                    value={email}
-                    onChange={(e) => setEmail(e.target.value)}
-                    placeholder="your@email.com"
-                    className="bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500"
-                    disabled={status === 'loading'}
-                  />
-                </div>
-
-                <div className="space-y-2">
-                  <label className="text-sm text-zinc-400">Feedback</label>
-                  <Textarea
-                    value={feedback}
-                    onChange={(e) => setFeedback(e.target.value)}
-                    placeholder="Tell us what you think or report any errors..."
-                    className="min-h-[120px] bg-zinc-800 border-zinc-700 text-white placeholder:text-zinc-500 resize-none"
-                    disabled={status === 'loading'}
-                  />
-                </div>
-
-                {message && (
-                  <div className={`p-3 rounded-lg text-sm ${
-                    status === 'success' ? 'bg-emerald-500/10 text-emerald-400' :
-                    status === 'error' ? 'bg-red-500/10 text-red-400' :
-                    'bg-zinc-800 text-zinc-400'
-                  }`}>
-                    {message}
-                  </div>
-                )}
-
-                <Button 
-                  type="submit"
-                  className="w-full h-11 bg-white text-black hover:bg-zinc-200"
-                  disabled={status === 'loading'}
-                >
-                  {status === 'loading' ? 'Submitting...' : 'Submit Feedback'}
-                </Button>
-              </form>
-            </CardContent>
-          </Card>
+          <a
+            href="https://github.com/Rutetid/mockit/issues"
+            target="_blank"
+            rel="noopener noreferrer"
+            className="mt-6 inline-flex items-center gap-2 text-sm text-zinc-400 transition-colors hover:text-white"
+          >
+            <GitHubIcon className="size-4" />
+            Prefer GitHub? Open an issue
+          </a>
         </div>
-      </main>
-    </div>
+
+        <form
+          onSubmit={handleSubmit}
+          className="relative space-y-5 overflow-hidden rounded-3xl border border-white/10 bg-gradient-to-b from-white/[0.05] to-white/[0.01] p-6 sm:p-8"
+        >
+          <div className="pointer-events-none absolute -right-24 -top-24 size-64 rounded-full bg-orange-500/15 blur-3xl" />
+          <div className="relative grid gap-5 sm:grid-cols-2">
+            <div className="space-y-2">
+              <label htmlFor="fb-name" className="text-sm text-zinc-300">Name</label>
+              <Input id="fb-name" value={name} onChange={e => setName(e.target.value)} placeholder="Your name" disabled={loading} />
+            </div>
+            <div className="space-y-2">
+              <label htmlFor="fb-email" className="text-sm text-zinc-300">Email</label>
+              <Input
+                id="fb-email"
+                type="email"
+                value={email}
+                onChange={e => setEmail(e.target.value)}
+                placeholder="you@example.com"
+                disabled={loading}
+              />
+            </div>
+          </div>
+
+          <div className="relative space-y-2">
+            <label htmlFor="fb-message" className="text-sm text-zinc-300">Message</label>
+            <Textarea
+              id="fb-message"
+              value={feedback}
+              onChange={e => setFeedback(e.target.value)}
+              placeholder="Tell us what you think or report any errors…"
+              className="min-h-[160px] resize-none"
+              disabled={loading}
+            />
+          </div>
+
+          {message && (
+            <div
+              role="status"
+              className={`relative flex items-center gap-2 rounded-xl border px-3 py-2.5 text-sm ${
+                status === 'success'
+                  ? 'border-emerald-500/25 bg-emerald-500/[0.07] text-emerald-300'
+                  : 'border-rose-500/25 bg-rose-500/[0.07] text-rose-300'
+              }`}
+            >
+              {status === 'success' && <CheckCircle2 className="size-4 shrink-0" />}
+              {message}
+            </div>
+          )}
+
+          <PrimaryButton type="submit" disabled={loading} className="relative h-12 w-full text-[15px]">
+            {loading ? <Loader2 className="size-4 animate-spin" /> : <Send className="size-4" />}
+            {loading ? 'Sending…' : 'Send feedback'}
+          </PrimaryButton>
+        </form>
+      </div>
+    </AppShell>
   );
 }

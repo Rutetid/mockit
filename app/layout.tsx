@@ -42,8 +42,8 @@ export default function RootLayout({
   children: ReactNode;
 }>) {
   return (
-    <html lang="en" className={`${outfit.variable} h-full antialiased`}>
-      <body className="min-h-full flex flex-col bg-zinc-50">
+    <html lang="en" className={`${outfit.variable} dark h-full antialiased`}>
+      <body className="min-h-full flex flex-col bg-[#07070a]">
         {children}
         <Analytics />
         {/* <SpeedInsights /> */}
