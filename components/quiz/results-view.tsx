@@ -58,21 +58,31 @@ export function ResultsView({ title, subjectTitle, items, onRetry, onRetryWrong 
         <div className="pointer-events-none absolute -right-20 -top-20 size-64 rounded-full blur-3xl" style={{ background: `${tone.stroke}22` }} />
         <div className="relative flex flex-col items-center gap-6 sm:flex-row sm:gap-8">
           <div className="relative size-36 shrink-0">
-            <svg viewBox="0 0 120 120" className="size-full -rotate-90">
+            {/* Round glow behind the ring: a box-shadow on a circle, so it can never clip square. */}
+            <div
+              aria-hidden="true"
+              className="results-glow absolute inset-[5px] rounded-full"
+              style={{
+                boxShadow: `0 0 28px 2px ${tone.stroke}55, inset 0 0 22px ${tone.stroke}30`,
+                opacity: 0.25 + (pct / 100) * 0.75,
+              }}
+            />
+            <svg viewBox="0 0 120 120" className="relative size-full -rotate-90 overflow-visible">
               <circle cx="60" cy="60" r={r} fill="none" stroke="rgba(255,255,255,0.06)" strokeWidth="10" />
-              <circle
-                cx="60"
-                cy="60"
-                r={r}
-                fill="none"
-                stroke={tone.stroke}
-                strokeWidth="10"
-                strokeLinecap="round"
-                strokeDasharray={c}
-                strokeDashoffset={c * (1 - pct / 100)}
-                className="results-ring"
-                style={{ filter: `drop-shadow(0 0 8px ${tone.stroke}66)` }}
-              />
+              {pct > 0 && (
+                <circle
+                  cx="60"
+                  cy="60"
+                  r={r}
+                  fill="none"
+                  stroke={tone.stroke}
+                  strokeWidth="10"
+                  strokeLinecap="round"
+                  strokeDasharray={c}
+                  strokeDashoffset={c * (1 - pct / 100)}
+                  className="results-ring"
+                />
+              )}
             </svg>
             <div className="absolute inset-0 grid place-items-center text-center">
               <div>

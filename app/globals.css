@@ -183,6 +183,15 @@
   animation: results-ring 1.1s cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
+@keyframes results-glow {
+  from { opacity: 0; }
+}
+
+.results-glow {
+  animation: results-glow 1.1s ease-out both;
+}
+
 @media (prefers-reduced-motion: reduce) {
-  .results-ring { animation: none; }
+  .results-ring,
+  .results-glow { animation: none; }
 }
